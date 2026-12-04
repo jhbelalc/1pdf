@@ -1,0 +1,434 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:_1pdf.ViewModels"
+        xmlns:c="using:_1pdf.Controls"
+        xmlns:l="using:_1pdf.Localization"
+        xmlns:s="using:_1pdf.Services"
+        x:Class="_1pdf.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="1PDF"
+        Icon="/Assets/favicon.ico"
+        Width="1180" Height="760"
+        MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="48"
+        DragDrop.AllowDrop="True">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding ChooseFilesCommand}" />
+    <KeyBinding Gesture="Ctrl+Enter" Command="{Binding MergeCommand}" />
+  </Window.KeyBindings>
+
+  <Window.Styles>
+    <Style Selector="Border#ContentLayer">
+      <Setter Property="Background" Value="{DynamicResource LayerSolidBrush}" />
+    </Style>
+
+    <!-- PDF cards -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+      <Setter Property="RenderTransform" Value="translateY(0px)" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" Easing="CubicEaseOut" />
+          <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.card:pointerover">
+      <Setter Property="Background" Value="{DynamicResource CardHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BrandBrush}" />
+      <Setter Property="RenderTransform" Value="translateY(-3px)" />
+    </Style>
+    <Style Selector="Border.card.dragging">
+      <Setter Property="Opacity" Value="0.35" />
+    </Style>
+    <Style Selector="Border.card StackPanel.actions">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.card:pointerover StackPanel.actions">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.chip">
+      <Setter Property="Background" Value="{DynamicResource PopupBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- Notification slides in from below. -->
+    <Style Selector="Border#Toast">
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.25" Easing="CubicEaseOut" />
+        </Transitions>
+      </Setter>
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="RenderTransform" Value="translateY(24px)" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Border#Toast.visible">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="translateY(0px)" />
+      <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+
+    <Style Selector="Border.toolbar Button">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="18" />
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="48,*">
+
+    <!-- Title bar (drawn by the app, system caption buttons stay on top) -->
+    <Grid x:Name="TitleBar" Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Background="Transparent">
+      <StackPanel x:Name="TitleBarBrand" Orientation="Horizontal" Spacing="10" Margin="16,0,0,0"
+                  VerticalAlignment="Center" IsHitTestVisible="False">
+        <Border Width="24" Height="24" CornerRadius="6" ClipToBounds="True">
+          <Image Source="/Assets/logo.png" Stretch="UniformToFill" />
+        </Border>
+        <TextBlock Text="1PDF" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
+        <TextBlock Text="{l:Tr AppTagline}" Classes="muted" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <StackPanel x:Name="TitleBarActions" Grid.Column="2" Orientation="Horizontal" Spacing="2"
+                  VerticalAlignment="Center" Margin="0,0,12,0">
+        <Button Classes="icon" ToolTip.Tip="{l:Tr Theme}" AutomationProperties.Name="{l:Tr Theme}">
+          <c:LineIcon Data="{StaticResource IconSun}" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem Header="{l:Tr ThemeSystem}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static s:AppTheme.System}">
+                <MenuItem.Icon><c:LineIcon Data="{StaticResource IconMonitor}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr ThemeLight}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static s:AppTheme.Light}">
+                <MenuItem.Icon><c:LineIcon Data="{StaticResource IconSun}" /></MenuItem.Icon>
+              </MenuItem>
+              <MenuItem Header="{l:Tr ThemeDark}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static s:AppTheme.Dark}">
+                <MenuItem.Icon><c:LineIcon Data="{StaticResource IconMoon}" /></MenuItem.Icon>
+              </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button Classes="icon" ToolTip.Tip="{l:Tr Language}" AutomationProperties.Name="{l:Tr Language}">
+          <c:LineIcon Data="{StaticResource IconGlobe}" />
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuItem Header="English" Command="{Binding SetLanguageCommand}" CommandParameter="en" />
+              <MenuItem Header="Español" Command="{Binding SetLanguageCommand}" CommandParameter="es" />
+            </MenuFlyout>
+          </Button.Flyout>
+        </Button>
+        <Button Classes="icon" ToolTip.Tip="{l:Tr About}" AutomationProperties.Name="{l:Tr About}" Command="{Binding AboutCommand}">
+          <c:LineIcon Data="{StaticResource IconInfo}" />
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,320">
+
+      <!-- Work area -->
+      <Border x:Name="ContentLayer" CornerRadius="0,10,0,0" BorderThickness="0,1,1,0"
+              BorderBrush="{DynamicResource LayerBorderBrush}" ClipToBounds="True">
+        <Panel>
+
+          <!-- Empty state: one big invitation to drop files -->
+          <Panel IsVisible="{Binding !HasFiles}" Margin="28">
+            <Rectangle Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.5" StrokeDashArray="5,4"
+                       RadiusX="18" RadiusY="18" Opacity="0.6" />
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" MaxWidth="460">
+              <Border Width="176" Height="176" CornerRadius="28" ClipToBounds="True" HorizontalAlignment="Center"
+                      BoxShadow="0 12 32 0 #40000000">
+                <Image Source="/Assets/logo.png" Stretch="UniformToFill" />
+              </Border>
+              <TextBlock Text="{l:Tr EmptyTitle}" Classes="display" HorizontalAlignment="Center" Margin="0,12,0,0" />
+              <TextBlock Text="{l:Tr EmptySubtitle}" Classes="secondary" TextAlignment="Center" TextWrapping="Wrap" />
+              <Button Classes="accent" HorizontalAlignment="Center" Height="44" Padding="22,0" Margin="0,10,0,0"
+                      Command="{Binding ChooseFilesCommand}" HotKey="Ctrl+O">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:LineIcon Data="{StaticResource IconFilePlus}" />
+                  <TextBlock Text="{l:Tr ChooseFiles}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Panel>
+
+          <!-- Files: reorderable cards -->
+          <Grid RowDefinitions="Auto,*" IsVisible="{Binding HasFiles}">
+            <Grid ColumnDefinitions="*,Auto" Margin="28,22,24,6">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Summary}" Classes="title" />
+                <TextBlock Text="{l:Tr DragHint}" Classes="muted" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="pill" Command="{Binding ChooseFilesCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconPlus}" />
+                    <TextBlock Text="{l:Tr AddFiles}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ghost" Command="{Binding SortByNameCommand}" ToolTip.Tip="{l:Tr SortByName}" AutomationProperties.Name="{l:Tr SortByName}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconSort}" />
+                    <TextBlock Text="{l:Tr SortByName}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ghost" Command="{Binding ClearAllCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconTrash}" />
+                    <TextBlock Text="{l:Tr ClearAll}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+              <ItemsControl x:Name="Cards" ItemsSource="{Binding Items}" Margin="18,6,18,110">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PdfItemViewModel">
+                    <Border Classes="card" Width="176" Margin="8" Padding="12" CornerRadius="12" BorderThickness="1"
+                            Cursor="Hand" Background="{DynamicResource CardBrush}">
+                      <Border.ContextMenu>
+                        <ContextMenu>
+                          <MenuItem Header="{l:Tr Preview}" Command="{Binding Owner.PreviewCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><c:LineIcon Data="{StaticResource IconEye}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="{l:Tr Unlock}" Command="{Binding Owner.UnlockCommand}" CommandParameter="{Binding}" IsVisible="{Binding IsLocked}">
+                            <MenuItem.Icon><c:LineIcon Data="{StaticResource IconLock}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="{l:Tr MoveFirst}" Command="{Binding Owner.MoveFirstCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><c:LineIcon Data="{StaticResource IconArrowStart}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <MenuItem Header="{l:Tr MoveLast}" Command="{Binding Owner.MoveLastCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><c:LineIcon Data="{StaticResource IconArrowEnd}" /></MenuItem.Icon>
+                          </MenuItem>
+                          <Separator />
+                          <MenuItem Header="{l:Tr Remove}" Command="{Binding Owner.RemoveCommand}" CommandParameter="{Binding}">
+                            <MenuItem.Icon><c:LineIcon Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+                          </MenuItem>
+                        </ContextMenu>
+                      </Border.ContextMenu>
+
+                      <StackPanel Spacing="2">
+                        <Panel Width="150" Height="194">
+                          <!-- Page thumbnail -->
+                          <Border Background="White" CornerRadius="6" ClipToBounds="True" BoxShadow="0 2 8 0 #2A000000"
+                                  BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Image Source="{Binding Thumbnail}" Stretch="Uniform"
+                                   MaxWidth="148" MaxHeight="192" />
+                          </Border>
+                          <Border Background="{DynamicResource SubtleFillBrush}" CornerRadius="6" Width="136" Height="180"
+                                  IsVisible="{Binding Thumbnail, Converter={x:Static ObjectConverters.IsNull}}">
+                            <Panel>
+                              <c:LineIcon Data="{StaticResource IconFile}" Width="36" Height="36"
+                                          Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding !IsLocked}" />
+                              <StackPanel Spacing="10" VerticalAlignment="Center" IsVisible="{Binding IsLocked}">
+                                <Border Width="52" Height="52" CornerRadius="26" Background="{DynamicResource WarningSoftBrush}" HorizontalAlignment="Center">
+                                  <c:LineIcon Data="{StaticResource IconLock}" Width="24" Height="24" Foreground="{DynamicResource WarningBrush}" />
+                                </Border>
+                                <Button Content="{l:Tr Unlock}" HorizontalAlignment="Center" Classes="pill" FontSize="12"
+                                        Command="{Binding Owner.UnlockCommand}" CommandParameter="{Binding}" />
+                              </StackPanel>
+                            </Panel>
+                          </Border>
+                          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" Width="80"
+                                       VerticalAlignment="Bottom" Margin="0,0,0,14" />
+
+                          <!-- Position in the merged PDF -->
+                          <Border Background="{DynamicResource BrandBrush}" CornerRadius="11" MinWidth="22" Height="22"
+                                  Padding="7,0" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-4,-4,0,0">
+                            <TextBlock Text="{Binding Number}" Foreground="White" FontSize="12" FontWeight="Bold"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+
+                          <StackPanel Classes="actions" Orientation="Horizontal" Spacing="4"
+                                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-4,0">
+                            <Button Classes="chip" ToolTip.Tip="{l:Tr Preview}" AutomationProperties.Name="{l:Tr Preview}"
+                                    Command="{Binding Owner.PreviewCommand}" CommandParameter="{Binding}">
+                              <c:LineIcon Data="{StaticResource IconEye}" Width="14" Height="14" />
+                            </Button>
+                            <Button Classes="chip" ToolTip.Tip="{l:Tr Remove}" AutomationProperties.Name="{l:Tr Remove}"
+                                    Command="{Binding Owner.RemoveCommand}" CommandParameter="{Binding}">
+                              <c:LineIcon Data="{StaticResource IconClose}" Width="14" Height="14" />
+                            </Button>
+                          </StackPanel>
+                        </Panel>
+
+                        <TextBlock Text="{Binding FileName}" FontWeight="Medium" FontSize="13" Margin="0,10,0,0"
+                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FilePath}" />
+                        <TextBlock Text="{Binding Details}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+
+          <!-- Files dragged over the window -->
+          <Border IsVisible="{Binding IsDragOver}" IsHitTestVisible="False" Margin="14" CornerRadius="16"
+                  Background="{DynamicResource BrandSoftBrush}" BorderBrush="{DynamicResource BrandBrush}" BorderThickness="2">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+              <c:LineIcon Data="{StaticResource IconUpload}" Width="44" Height="44" Foreground="{DynamicResource BrandTextBrush}" />
+              <TextBlock Text="{l:Tr DropToAdd}" Classes="title" Foreground="{DynamicResource BrandTextBrush}" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <!-- Result notification -->
+          <Border x:Name="Toast" Classes.visible="{Binding IsToastVisible}"
+                  HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,24" MaxWidth="620"
+                  Background="{DynamicResource PopupBrush}" CornerRadius="12" Padding="16,12"
+                  BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                  BoxShadow="0 10 30 0 #38000000">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+              <Panel VerticalAlignment="Center">
+                <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource SuccessSoftBrush}" IsVisible="{Binding !ToastIsError}">
+                  <c:LineIcon Data="{StaticResource IconCheckCircle}" Width="20" Height="20" Foreground="{DynamicResource SuccessBrush}" />
+                </Border>
+                <Border Width="34" Height="34" CornerRadius="17" Background="{DynamicResource DangerSoftBrush}" IsVisible="{Binding ToastIsError}">
+                  <c:LineIcon Data="{StaticResource IconAlert}" Width="20" Height="20" Foreground="{DynamicResource BrandTextBrush}" />
+                </Border>
+              </Panel>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" MinWidth="180" MaxWidth="280">
+                <TextBlock Text="{Binding ToastTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ToastMessage}" Classes="secondary" FontSize="12" TextWrapping="Wrap" MaxLines="3"
+                           TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding ToastMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" IsVisible="{Binding ToastHasActions}">
+                <Button Classes="accent" Command="{Binding OpenOutputCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconExternal}" Width="14" Height="14" />
+                    <TextBlock Text="{l:Tr OpenPdf}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="pill" Command="{Binding RevealOutputCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:LineIcon Data="{StaticResource IconFolder}" Width="14" Height="14" />
+                    <TextBlock Text="{l:Tr ShowInFolder}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <Button Grid.Column="3" Classes="icon" Command="{Binding DismissToastCommand}" ToolTip.Tip="{l:Tr Close}" AutomationProperties.Name="{l:Tr Close}">
+                <c:LineIcon Data="{StaticResource IconClose}" Width="14" Height="14" />
+              </Button>
+            </Grid>
+          </Border>
+        </Panel>
+      </Border>
+
+      <!-- Output panel -->
+      <Grid Grid.Column="1" Margin="22,14,22,22" RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto">
+        <TextBlock Text="{l:Tr OutputName}" Classes="label" Margin="2,0,0,6" />
+        <TextBox Grid.Row="1" Text="{Binding OutputName}">
+          <TextBox.InnerRightContent>
+            <TextBlock Text=".pdf" Classes="muted" VerticalAlignment="Center" Margin="0,0,10,0" />
+          </TextBox.InnerRightContent>
+        </TextBox>
+
+        <TextBlock Grid.Row="2" Text="{l:Tr SaveIn}" Classes="label" Margin="2,18,0,6" />
+        <Button Grid.Row="3" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="10,8"
+                CornerRadius="6" Command="{Binding ChangeFolderCommand}" ToolTip.Tip="{Binding OutputFolder}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <c:LineIcon Data="{StaticResource IconFolder}" Foreground="{DynamicResource BrandBrush}" />
+            <TextBlock Grid.Column="1" Text="{Binding OutputFolderDisplay}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <c:LineIcon Grid.Column="2" Data="{StaticResource IconChevronRight}" Width="14" Height="14"
+                        Foreground="{DynamicResource TextMutedBrush}" />
+          </Grid>
+        </Button>
+
+        <CheckBox Grid.Row="4" IsChecked="{Binding OpenWhenDone}" Content="{l:Tr OpenWhenDone}" Margin="0,14,0,0" />
+
+        <Button Grid.Row="6" Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Height="54" CornerRadius="10" Command="{Binding MergeCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <c:LineIcon Data="{StaticResource IconLayers}" Width="18" Height="18" IsVisible="{Binding !IsBusy}" />
+            <ProgressBar IsIndeterminate="True" Width="22" MinWidth="22" IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding MergeButtonText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+
+        <StackPanel Grid.Row="7" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" Margin="0,12,0,0">
+          <c:LineIcon Data="{StaticResource IconShield}" Width="13" Height="13" Foreground="{DynamicResource TextMutedBrush}" />
+          <TextBlock Text="{l:Tr PrivacyNote}" Classes="muted" FontSize="11" TextWrapping="Wrap" MaxWidth="250" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <!-- Page viewer (covers everything below the title bar) -->
+    <Grid Grid.Row="1" IsVisible="{Binding Viewer.IsOpen}" Background="{DynamicResource OverlayBrush}"
+          RowDefinitions="Auto,*,Auto">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="20,12,16,0">
+        <c:LineIcon Data="{StaticResource IconFile}" Width="18" Height="18" Foreground="White" />
+        <TextBlock Grid.Column="1" Text="{Binding Viewer.Title}" Foreground="White" FontWeight="SemiBold" FontSize="15"
+                   Margin="10,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="2" Classes="icon" Foreground="White" Command="{Binding Viewer.CloseCommand}" ToolTip.Tip="{l:Tr Close}" AutomationProperties.Name="{l:Tr Close}">
+          <c:LineIcon Data="{StaticResource IconClose}" Width="18" Height="18" />
+        </Button>
+      </Grid>
+
+      <ScrollViewer x:Name="ViewerScroll" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+        <Border Background="White" BoxShadow="0 10 40 0 #66000000" Margin="24"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Width="{Binding Viewer.ImageWidth}" Height="{Binding Viewer.ImageHeight}"
+                IsVisible="{Binding Viewer.Image, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Image Source="{Binding Viewer.Image}" Stretch="Fill" />
+        </Border>
+      </ScrollViewer>
+      <ProgressBar Grid.Row="1" IsIndeterminate="True" Width="160" VerticalAlignment="Center"
+                   IsVisible="{Binding Viewer.IsLoading}" />
+      <TextBlock Grid.Row="1" Text="{Binding Viewer.Error}" Foreground="White" TextWrapping="Wrap" MaxWidth="480"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Viewer.HasError}" />
+
+      <Border Grid.Row="2" Classes="toolbar" HorizontalAlignment="Center" Margin="0,0,0,18" Padding="6"
+              Background="{DynamicResource PopupBrush}" CornerRadius="24" BoxShadow="0 8 24 0 #55000000">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Command="{Binding Viewer.PreviousPageCommand}" ToolTip.Tip="{l:Tr PreviousPage}" AutomationProperties.Name="{l:Tr PreviousPage}">
+            <c:LineIcon Data="{StaticResource IconChevronLeft}" />
+          </Button>
+          <TextBlock Text="{Binding Viewer.PageText}" VerticalAlignment="Center" Margin="8,0" MinWidth="96" TextAlignment="Center" />
+          <Button Command="{Binding Viewer.NextPageCommand}" ToolTip.Tip="{l:Tr NextPage}" AutomationProperties.Name="{l:Tr NextPage}">
+            <c:LineIcon Data="{StaticResource IconChevronRight}" />
+          </Button>
+          <Rectangle Width="1" Height="20" Fill="{DynamicResource CardBorderBrush}" Margin="6,0" />
+          <Button Command="{Binding Viewer.ZoomOutCommand}" ToolTip.Tip="{l:Tr ZoomOut}" AutomationProperties.Name="{l:Tr ZoomOut}">
+            <c:LineIcon Data="{StaticResource IconZoomOut}" />
+          </Button>
+          <TextBlock Text="{Binding Viewer.ZoomText}" VerticalAlignment="Center" MinWidth="48" TextAlignment="Center" Classes="secondary" />
+          <Button Command="{Binding Viewer.ZoomInCommand}" ToolTip.Tip="{l:Tr ZoomIn}" AutomationProperties.Name="{l:Tr ZoomIn}">
+            <c:LineIcon Data="{StaticResource IconZoomIn}" />
+          </Button>
+          <Button Command="{Binding Viewer.FitPageCommand}" ToolTip.Tip="{l:Tr FitPage}" AutomationProperties.Name="{l:Tr FitPage}">
+            <c:LineIcon Data="{StaticResource IconFit}" />
+          </Button>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

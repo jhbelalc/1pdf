@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-04
+
+### Changed
+- New user interface built with Avalonia 12 (Fluent design) replacing Windows Forms
+- The app now runs on Windows, macOS (Apple Silicon) and Linux; releases include a `.app` bundle and a Linux archive
+- Files are shown as cards with a first-page thumbnail and their position number; drag a card to reorder
+- Password-protected files are marked with a padlock and unlocked on demand instead of prompting while adding
+- The viewer opens inside the main window instead of separate windows
+- The merge result appears as a notification with "Open PDF" and "Show in folder"
+- The output name and folder are edited separately, suggested from the first file
+- PDF logic moved to a cross-platform `1pdf.Core` library; tests target it directly
+- PDFtoImage pinned to 5.2.1, the newest release on SkiaSharp 3 (the version Avalonia 12 uses)
+
+### Added
+- Light and dark themes (follow the system or choose one)
+- Language, theme and "Open when finished" are remembered between sessions
+- Open PDFs passed on the command line ("Open with 1PDF")
+- "Sort by name", "Clear all", and a card menu with move to start/end
+- Keyboard shortcuts: Ctrl+O (add), Ctrl+Enter (merge), and +/-/0 zoom in the viewer
+
 ## [2.1.0] - 2026-12-04
 
 ### Changed

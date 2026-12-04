@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTagline" xml:space="preserve"><value>Une tus PDF en uno solo</value></data>
+  <data name="EmptyTitle" xml:space="preserve"><value>Arrastra tus PDF aquí</value></data>
+  <data name="EmptySubtitle" xml:space="preserve"><value>O elígelos desde tu equipo. También puedes soltar carpetas completas.</value></data>
+  <data name="ChooseFiles" xml:space="preserve"><value>Elegir archivos</value></data>
+  <data name="PrivacyNote" xml:space="preserve"><value>100% local. Tus archivos nunca salen de tu equipo.</value></data>
+  <data name="FilesSummary" xml:space="preserve"><value>{0} archivos · {1} páginas · {2}</value></data>
+  <data name="AddFiles" xml:space="preserve"><value>Agregar</value></data>
+  <data name="SortByName" xml:space="preserve"><value>Ordenar por nombre</value></data>
+  <data name="ClearAll" xml:space="preserve"><value>Quitar todos</value></data>
+  <data name="DropMore" xml:space="preserve"><value>Suelta más archivos</value></data>
+  <data name="DropToAdd" xml:space="preserve"><value>Suelta para agregar</value></data>
+  <data name="PagesAndSize" xml:space="preserve"><value>{0} págs · {1}</value></data>
+  <data name="OnePageAndSize" xml:space="preserve"><value>1 pág · {0}</value></data>
+  <data name="Locked" xml:space="preserve"><value>Protegido con contraseña</value></data>
+  <data name="Unlock" xml:space="preserve"><value>Desbloquear</value></data>
+  <data name="Preview" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="Remove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="MoveFirst" xml:space="preserve"><value>Mover al inicio</value></data>
+  <data name="MoveLast" xml:space="preserve"><value>Mover al final</value></data>
+  <data name="DragHint" xml:space="preserve"><value>Arrastra las tarjetas para cambiar el orden</value></data>
+  <data name="OutputName" xml:space="preserve"><value>Nombre del PDF</value></data>
+  <data name="SaveIn" xml:space="preserve"><value>Guardar en</value></data>
+  <data name="ChangeFolder" xml:space="preserve"><value>Cambiar carpeta</value></data>
+  <data name="OpenWhenDone" xml:space="preserve"><value>Abrir al terminar</value></data>
+  <data name="MergeButton" xml:space="preserve"><value>Unir {0} páginas</value></data>
+  <data name="MergeNeedTwo" xml:space="preserve"><value>Agrega al menos 2 PDF</value></data>
+  <data name="Merging" xml:space="preserve"><value>Uniendo…</value></data>
+  <data name="MergeDone" xml:space="preserve"><value>PDF creado</value></data>
+  <data name="OpenPdf" xml:space="preserve"><value>Abrir PDF</value></data>
+  <data name="ShowInFolder" xml:space="preserve"><value>Mostrar en carpeta</value></data>
+  <data name="MergeFailed" xml:space="preserve"><value>No se pudo crear el PDF</value></data>
+  <data name="UnlockFirst" xml:space="preserve"><value>Desbloquea los archivos protegidos antes de unir.</value></data>
+  <data name="OutputIsInput" xml:space="preserve"><value>El nuevo PDF no puede reemplazar uno de los archivos que se van a unir. Elige otro nombre.</value></data>
+  <data name="InvalidOutputName" xml:space="preserve"><value>Escribe un nombre de archivo válido.</value></data>
+  <data name="OverwriteTitle" xml:space="preserve"><value>¿Reemplazar archivo?</value></data>
+  <data name="OverwriteConfirm" xml:space="preserve"><value>"{0}" ya existe. ¿Quieres reemplazarlo?</value></data>
+  <data name="Replace" xml:space="preserve"><value>Reemplazar</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Ok" xml:space="preserve"><value>Aceptar</value></data>
+  <data name="SomeFilesIgnored" xml:space="preserve"><value>Solo se pueden agregar archivos PDF. Se ignoraron {0} archivos más.</value></data>
+  <data name="PasswordTitle" xml:space="preserve"><value>PDF protegido</value></data>
+  <data name="PasswordPrompt" xml:space="preserve"><value>"{0}" está protegido. Escribe la contraseña para incluirlo.</value></data>
+  <data name="PasswordPlaceholder" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="PasswordWrong" xml:space="preserve"><value>Contraseña incorrecta. Inténtalo de nuevo.</value></data>
+  <data name="ViewerPage" xml:space="preserve"><value>Página {0} de {1}</value></data>
+  <data name="ViewerError" xml:space="preserve"><value>No se pudo abrir este archivo: {0}</value></data>
+  <data name="ZoomIn" xml:space="preserve"><value>Acercar</value></data>
+  <data name="ZoomOut" xml:space="preserve"><value>Alejar</value></data>
+  <data name="FitPage" xml:space="preserve"><value>Ajustar a la ventana</value></data>
+  <data name="PreviousPage" xml:space="preserve"><value>Página anterior</value></data>
+  <data name="NextPage" xml:space="preserve"><value>Página siguiente</value></data>
+  <data name="Close" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="Theme" xml:space="preserve"><value>Tema</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>Sistema</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="Language" xml:space="preserve"><value>Idioma</value></data>
+  <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
+  <data name="About" xml:space="preserve"><value>Acerca de 1PDF</value></data>
+  <data name="AboutVersion" xml:space="preserve"><value>Versión {0}</value></data>
+  <data name="AboutDevelopedBy" xml:space="preserve"><value>Desarrollado por</value></data>
+  <data name="AboutTagline" xml:space="preserve"><value>Une tus PDF localmente. Tus archivos nunca salen de tu equipo.</value></data>
+  <data name="AboutLicense" xml:space="preserve"><value>Licencia MIT</value></data>
+  <data name="NoPreview" xml:space="preserve"><value>Sin vista previa</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>Algo salió mal</value></data>
+  <data name="OpenFilesTitle" xml:space="preserve"><value>Elige archivos PDF</value></data>
+  <data name="PdfFiles" xml:space="preserve"><value>Archivos PDF</value></data>
+  <data name="ChooseFolderTitle" xml:space="preserve"><value>Elige dónde guardar el PDF</value></data>
+</root>

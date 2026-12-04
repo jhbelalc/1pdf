@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:_1pdf.Controls"
+        xmlns:l="using:_1pdf.Localization"
+        x:Class="_1pdf.Views.AboutWindow"
+        Title="{l:Tr About}"
+        Width="400" SizeToContent="Height"
+        CanResize="False" CanMinimize="False" CanMaximize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Icon="/Assets/favicon.ico">
+  <StackPanel Margin="28,24,28,24" Spacing="6" HorizontalAlignment="Center">
+    <Border Width="150" Height="150" CornerRadius="26" ClipToBounds="True" HorizontalAlignment="Center"
+            BoxShadow="0 10 28 0 #40000000">
+      <Image Source="/Assets/logo.png" Stretch="UniformToFill" />
+    </Border>
+    <TextBlock Text="1PDF" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,0"
+               Foreground="{DynamicResource BrandBrush}" />
+    <TextBlock x:Name="VersionText" Classes="secondary" HorizontalAlignment="Center" />
+    <TextBlock Text="{l:Tr AboutTagline}" Classes="secondary" FontStyle="Italic" TextWrapping="Wrap"
+               TextAlignment="Center" MaxWidth="300" Margin="0,8,0,8" />
+    <TextBlock Text="{l:Tr AboutDevelopedBy}" Classes="muted" HorizontalAlignment="Center" />
+    <TextBlock Text="John Harold Belalcazar Lozano" FontWeight="SemiBold" HorizontalAlignment="Center" />
+    <HyperlinkButton Content="github.com/jhbelalc/1pdf" NavigateUri="https://github.com/jhbelalc/1pdf"
+                     HorizontalAlignment="Center" />
+    <TextBlock Text="{l:Tr AboutLicense}" Classes="muted" HorizontalAlignment="Center" />
+    <Button Content="{l:Tr Close}" Classes="pill" HorizontalAlignment="Center" Margin="0,14,0,0"
+            IsCancel="True" IsDefault="True" Click="OnClose" />
+  </StackPanel>
+</Window>

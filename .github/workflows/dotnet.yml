@@ -34,7 +34,7 @@ jobs:
     - name: Run tests
       run: dotnet test --configuration Release --no-build --verbosity normal
 
-    - name: Publish self-contained EXE
+    - name: Publish Windows EXE
       run: >
         dotnet publish 1pdf/1pdf.csproj
         --configuration Release
@@ -48,48 +48,150 @@ jobs:
     - name: Upload artifact
       uses: actions/upload-artifact@v6
       with:
-        name: 1pdf-release
+        name: 1pdf-windows
         path: ./publish/1pdf.exe
         retention-days: 5
 
-  create-release:
+  publish-linux:
     needs: build
-    runs-on: windows-latest
-    name: Create GitHub Release
-    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    name: Publish Linux
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v5
 
-    - name: Download artifact
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Publish
+      run: >
+        dotnet publish 1pdf/1pdf.csproj
+        --configuration Release
+        --runtime linux-x64
+        --self-contained true
+        -p:PublishSingleFile=true
+        -p:IncludeNativeLibrariesForSelfExtract=true
+        -p:DebugType=none
+        --output ./publish
+
+    - name: Package
+      run: tar -czf 1pdf-linux-x64.tar.gz -C publish 1pdf
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v6
+      with:
+        name: 1pdf-linux
+        path: 1pdf-linux-x64.tar.gz
+        retention-days: 5
+
+  publish-macos:
+    needs: build
+    runs-on: macos-latest
+    name: Publish macOS
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v5
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Publish
+      run: >
+        dotnet publish 1pdf/1pdf.csproj
+        --configuration Release
+        --runtime osx-arm64
+        --self-contained true
+        -p:PublishSingleFile=true
+        -p:IncludeNativeLibrariesForSelfExtract=true
+        -p:DebugType=none
+        --output ./publish
+
+    - name: Build 1PDF.app
+      run: |
+        VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' 1pdf/1pdf.csproj)
+        APP=1PDF.app
+        mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+        cp publish/1pdf "$APP/Contents/MacOS/1pdf"
+        chmod +x "$APP/Contents/MacOS/1pdf"
+
+        # App icon from the logo
+        mkdir icon.iconset
+        for size in 16 32 128 256 512; do
+          sips -z $size $size 1pdf/Assets/logo.png --out icon.iconset/icon_${size}x${size}.png > /dev/null
+          sips -z $((size*2)) $((size*2)) 1pdf/Assets/logo.png --out icon.iconset/icon_${size}x${size}@2x.png > /dev/null
+        done
+        iconutil -c icns icon.iconset -o "$APP/Contents/Resources/1pdf.icns"
+
+        cat > "$APP/Contents/Info.plist" <<EOF
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+          <key>CFBundleName</key><string>1PDF</string>
+          <key>CFBundleDisplayName</key><string>1PDF</string>
+          <key>CFBundleIdentifier</key><string>io.github.jhbelalc.1pdf</string>
+          <key>CFBundleExecutable</key><string>1pdf</string>
+          <key>CFBundleIconFile</key><string>1pdf.icns</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleShortVersionString</key><string>${VERSION}</string>
+          <key>CFBundleVersion</key><string>${VERSION}</string>
+          <key>LSMinimumSystemVersion</key><string>12.0</string>
+          <key>NSHighResolutionCapable</key><true/>
+        </dict>
+        </plist>
+        EOF
+
+        # Ad-hoc signature: required to run on Apple Silicon.
+        codesign --force --deep --sign - "$APP"
+        ditto -c -k --keepParent "$APP" 1pdf-macos-arm64.zip
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v6
+      with:
+        name: 1pdf-macos
+        path: 1pdf-macos-arm64.zip
+        retention-days: 5
+
+  create-release:
+    needs: [ build, publish-linux, publish-macos ]
+    runs-on: ubuntu-latest
+    name: Create GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+
+    steps:
+    - name: Download artifacts
       uses: actions/download-artifact@v7
       with:
-        name: 1pdf-release
         path: ./artifacts
-
-    - name: Get version from tag
-      id: get_version
-      shell: pwsh
-      run: |
-        $version = "${{ github.ref_name }}"
-        echo "VERSION=$version" >> $env:GITHUB_OUTPUT
+        merge-multiple: true
 
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v3
       with:
-        files: ./artifacts/1pdf.exe
+        files: |
+          ./artifacts/1pdf.exe
+          ./artifacts/1pdf-linux-x64.tar.gz
+          ./artifacts/1pdf-macos-arm64.zip
         draft: false
         prerelease: false
         body: |
-          ## 1PDF ${{ steps.get_version.outputs.VERSION }}
+          ## 1PDF ${{ github.ref_name }}
 
-          ### 📥 Installation
-          1. Download `1pdf.exe` below
-          2. Double-click to run — no installation needed
+          Merge your PDFs into one, 100% locally.
 
-          **Requirements:**
-          - Windows 10 or later
-          - No additional dependencies (runtime is bundled)
+          ### 📥 Download
+          | System | File | How to run |
+          |---|---|---|
+          | Windows 10/11 | `1pdf.exe` | Double-click it. No installation needed. |
+          | macOS (Apple Silicon) | `1pdf-macos-arm64.zip` | Unzip, then right-click `1PDF.app` → Open the first time (the app is not notarized). |
+          | Linux x64 | `1pdf-linux-x64.tar.gz` | Extract, then run `./1pdf`. |
+
+          The runtime is bundled: no other dependencies are needed.
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

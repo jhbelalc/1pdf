@@ -1,34 +1,25 @@
-using _1pdf.Services;
+using Avalonia;
 
 namespace _1pdf;
 
 internal static class Program
 {
     /// <summary>
-    ///  The main entry point for the application.
+    /// Files passed on the command line (e.g. "Open with 1PDF").
     /// </summary>
+    public static string[] StartupFiles { get; private set; } = [];
+
     [STAThread]
-    private static void Main()
+    public static void Main(string[] args)
     {
-        // High DPI, visual styles and text rendering come from the
-        // Application* properties in 1pdf.csproj.
-        ApplicationConfiguration.Initialize();
-
-        // Any unexpected error on the UI thread is shown to the user
-        // instead of silently closing the application.
-        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-        Application.ThreadException += (_, e) => ShowUnexpectedError(e.Exception);
-
-        Application.Run(new Form1());
+        StartupFiles = args;
+        BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
-    private static void ShowUnexpectedError(Exception ex)
-    {
-        var localization = new LocalizationService();
-        MessageBox.Show(
-            localization.GetString("UnexpectedError") + Environment.NewLine + ex.Message,
-            localization.GetString("ErrorTitle"),
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Error);
-    }
+    // Also used by the XAML previewer.
+    public static AppBuilder BuildAvaloniaApp() =>
+        AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .WithInterFont()
+            .LogToTrace();
 }
