@@ -4,28 +4,41 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>_1pdf</RootNamespace>
+    <AssemblyName>1pdf</AssemblyName>
     <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <ApplicationVisualStyles>true</ApplicationVisualStyles>
+    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
     <ApplicationIcon>Resources\favicon.ico</ApplicationIcon>
-    <Version>2.0.0</Version>
+    <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
+
+    <Version>2.1.0</Version>
+    <Product>1PDF</Product>
+    <Title>1PDF</Title>
+    <Description>Merge multiple PDF files into one, locally.</Description>
+    <Authors>John Harold Belalcazar Lozano</Authors>
+    <Copyright>Copyright © John Harold Belalcazar Lozano</Copyright>
+    <RepositoryUrl>https://github.com/jhbelalc/1pdf</RepositoryUrl>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="itext7" Version="9.6.0" />
-    <PackageReference Include="itext7.bouncy-castle-adapter" Version="9.6.0" />
-    <PackageReference Include="PdfiumViewer" Version="2.13.0" />
-    <PackageReference Include="PdfiumViewer.Native.x86_64.v8-xfa" Version="2018.4.8.256" />
-  </ItemGroup>
+  <!-- Self-contained single-file release (see .github/workflows/dotnet.yml):
+       compress the bundled runtime to keep the download small. -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
 
-  <!-- Embed pdfium.dll as a resource so it can be extracted at runtime in single-file mode -->
-  <Target Name="EmbedPdfium" BeforeTargets="BeforeBuild">
-    <PropertyGroup>
-      <PdfiumSource>$(NuGetPackageRoot)pdfiumviewer.native.x86_64.v8-xfa\2018.4.8.256\build\x64\pdfium.dll</PdfiumSource>
-    </PropertyGroup>
-    <Copy SourceFiles="$(PdfiumSource)" DestinationFolder="$(MSBuildProjectDirectory)" Condition="Exists('$(PdfiumSource)') And !Exists('$(MSBuildProjectDirectory)\pdfium.dll')" />
+  <!-- SkiaSharp ships an ~90 MB native debug symbol file that end users never need. -->
+  <Target Name="RemoveNativeSymbolsFromPublish" AfterTargets="Publish">
+    <Delete Files="$(PublishDir)libSkiaSharp.pdb" />
   </Target>
 
   <ItemGroup>
-    <EmbeddedResource Include="pdfium.dll" Condition="Exists('pdfium.dll')" />
+    <PackageReference Include="itext7" Version="9.8.0" />
+    <PackageReference Include="itext7.bouncy-castle-adapter" Version="9.8.0" />
+    <!-- Up-to-date PDFium (bblanchon builds) for rendering previews. -->
+    <PackageReference Include="PDFtoImage" Version="5.4.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -34,21 +47,12 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <Compile Update="Properties\Resources.es.Designer.cs">
-      <DependentUpon>Resources.es.resx</DependentUpon>
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-    </Compile>
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Update="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Update="Properties\Resources.es.resx">
-      <LastGenOutput>Resources.es.Designer.cs</LastGenOutput>
-      <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>
 

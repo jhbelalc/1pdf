@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-04
+
+### Changed
+- Replaced the abandoned PdfiumViewer (2017, .NET Framework only) and its 2018 PDFium binary with PDFtoImage, which ships a current PDFium build with years of security fixes for opening untrusted PDFs
+- Removed the committed `pdfium.dll` and the code that extracted it to `%TEMP%` at startup; native libraries are now bundled by the SDK
+- Updated iText to 9.8.0
+- Modernized the code base: nullable reference types, implicit usings, file-scoped namespaces, `ApplicationConfiguration` startup
+- Merging runs in the background with a wait cursor, so the window no longer freezes on large files
+- The merged PDF uses full compression (smaller output)
+- Release executable is compressed: about 64 MB instead of ~140 MB
+- CI actions updated to their Node.js 24 versions (removes the Node.js 20 deprecation warnings) and the build now fails when tests fail
+
+### Added
+- Unit test project (`1pdf.Tests`) covering file list, merging (including protected files) and rendering
+- Dropping a folder adds the PDFs inside it; mixed drops add the PDFs and report the ignored files
+- `Delete` key removes the selected files; viewer supports Page Up/Down, Home/End, Ctrl+0 and Esc
+- Unexpected errors are shown in a message instead of closing the application
+
+### Fixed
+- Choosing an output name equal to one of the input files destroyed that file; it is now refused
+- An existing output file was overwritten silently; the user is now asked first
+- A failed merge left a half-written PDF (or destroyed the previous file); output is now written to a temporary file and moved into place only on success
+- Output names with line breaks, quotes, no folder or no `.pdf` extension produced invalid paths
+- Save dialog, preview errors and error titles were always shown in Spanish or English regardless of the selected language
+- The "click here to suggest a name" hint was lost in the localized label
+- Preview images were never disposed (memory leak when browsing pages)
+- The preview stayed blurry after resizing or maximizing the window
+- The same file could be added twice with a different letter case
+- Zooming the viewer after scrolling misplaced the page
+- Prev/next buttons in the viewer stayed enabled on the first/last page
+- Tab order of the main window followed creation order instead of layout
+- Removed the stale `Resources.es.Designer.cs` (`Resources___Copia` class) and an unused `OpenFileDialog`
+
 ## [2.0.0] - 2026-07-09
 
 ### Added

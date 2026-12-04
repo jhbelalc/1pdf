@@ -145,7 +145,7 @@
     <value>El archivo {0} no pudo ser creado.</value>
   </data>
   <data name="LabelName" xml:space="preserve">
-    <value>Nombre del Archivo</value>
+    <value>Nombre del nuevo PDF (clic aquí para sugerir)</value>
   </data>
   <data name="LabelPages" xml:space="preserve">
     <value>{0} de {1}</value>
@@ -196,7 +196,7 @@
     <value>Nuevo archivo PDF no especificado</value>
   </data>
   <data name="NoFileSelected" xml:space="preserve">
-    <value>Por favor selecciones un archivo</value>
+    <value>Por favor seleccione un archivo</value>
   </data>
   <data name="NotSelected" xml:space="preserve">
     <value>Debe tener al menos 2 archivos en la lista de PDFs.</value>
@@ -209,5 +209,38 @@
   </data>
   <data name="TextSelectPreview" xml:space="preserve">
     <value>Seleccione un PDF para vista previa</value>
+  </data>
+  <data name="PreviewError" xml:space="preserve">
+    <value>No se pudo generar la vista previa: {0}</value>
+  </data>
+  <data name="SaveDialogTitle" xml:space="preserve">
+    <value>Guardar PDF unido</value>
+  </data>
+  <data name="PdfFileFilter" xml:space="preserve">
+    <value>Archivos PDF (*.pdf)|*.pdf</value>
+  </data>
+  <data name="DefaultOutputFileName" xml:space="preserve">
+    <value>DocumentoCompleto.pdf</value>
+  </data>
+  <data name="OutputIsInput" xml:space="preserve">
+    <value>El nuevo PDF no puede reemplazar uno de los archivos que se van a unir. Elija un nombre diferente.</value>
+  </data>
+  <data name="OverwriteConfirm" xml:space="preserve">
+    <value>El archivo {0} ya existe. ¿Desea reemplazarlo?</value>
+  </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>Reemplazar archivo</value>
+  </data>
+  <data name="InvalidOutputPath" xml:space="preserve">
+    <value>El nombre del nuevo PDF no es una ruta de archivo válida.</value>
+  </data>
+  <data name="Merging" xml:space="preserve">
+    <value>Uniendo...</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Ocurrió un error inesperado:</value>
+  </data>
+  <data name="SomeFilesIgnored" xml:space="preserve">
+    <value>Solo se pueden agregar archivos PDF. Los demás archivos fueron ignorados.</value>
   </data>
 </root>

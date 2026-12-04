@@ -49,25 +49,32 @@ Double-click any file in the list to inspect it in its own preview window — op
 4. Build the solution (`Ctrl+Shift+B`)
 5. Run the application from Visual Studio (`F5`)
 
+Or from the command line:
+
+```bash
+dotnet test            # run the unit tests
+dotnet run --project 1pdf
+```
+
 ## 📖 How to Use
 
-1. **Add PDF Files**: Click the "Add Files" button or drag & drop PDFs directly into the list. Multiple files can be selected at once.
-2. **Arrange Order**: Select a file and use "Arriba" (Up) / "Abajo" (Down) to reorder, or "Borrar" (Delete) to remove it.
-3. **Set Output Name**: Enter a name in the "Name" field, or click "AQUÍ" to auto-generate one from the first file.
-4. **Merge**: Click "Convertir 1 PDF", choose where to save, and wait for the operation to complete.
+1. **Add PDF Files**: Click "Select or drag and drop", or drag PDFs (or whole folders) into the list. Multiple files can be selected at once.
+2. **Arrange Order**: Use "Move Up" / "Move Down" or drag items inside the list. Remove files with "Remove selected" or the `Delete` key.
+3. **Set Output Name**: Type a name or full path, click the label above the box to auto-generate one from the first file, or use the "..." button. A name without a folder is saved next to the first file, and `.pdf` is added if missing.
+4. **Merge**: Click "Convert to 1 PDF". If the file already exists you are asked before it is replaced.
 
 ## 🛠️ Technologies Used
 
 - **Language**: C# (.NET 10.0)
 - **UI Framework**: Windows Forms
 - **PDF Library**: [iText7](https://github.com/itext/itext7-dotnet) — PDF manipulation
-- **PDF Viewer**: [PdfiumViewer](https://github.com/pvginkel/PdfiumViewer) — PDF preview
+- **PDF Rendering**: [PDFtoImage](https://github.com/sungaila/PDFtoImage) — preview and viewer, on an up-to-date [PDFium](https://github.com/bblanchon/pdfium-binaries) build
 
 ## 📦 Dependencies
 
 - `itext7` — PDF creation and manipulation
-- `PdfiumViewer` — PDF preview functionality
-- `PdfiumViewer.Native.x86_64.v8-xfa` — Native PDF rendering engine
+- `itext7.bouncy-castle-adapter` — encryption support for password-protected PDFs
+- `PDFtoImage` — PDF page rendering (bundles current PDFium and SkiaSharp native libraries)
 
 ## 🐛 Troubleshooting
 
