@@ -117,7 +117,7 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 
 ## 👨‍💻 Author
 
-**John Harold Belalcazar Lozano** — [GitHub](https://github.com/jhbelalc)
+**John Harold Belalcazar Lozano** — [belvicto.com](https://belvicto.com) · [belvictodeveloper@gmail.com](mailto:belvictodeveloper@gmail.com) · [GitHub](https://github.com/jhbelalc)
 
 ## 📞 Support
 

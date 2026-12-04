@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [3.0.1] - 2026-12-04
 
+### Added
+- The About window shows the developer's website (belvicto.com) and contact email
+
 ### Fixed
 - The window can be moved again by dragging the title bar; double-clicking it maximizes or restores the window
 

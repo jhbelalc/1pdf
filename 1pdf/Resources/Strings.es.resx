@@ -67,6 +67,9 @@
   <data name="AboutDevelopedBy" xml:space="preserve"><value>Desarrollado por</value></data>
   <data name="AboutTagline" xml:space="preserve"><value>Une tus PDF localmente. Tus archivos nunca salen de tu equipo.</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Licencia MIT</value></data>
+  <data name="AboutWebsite" xml:space="preserve"><value>Sitio web</value></data>
+  <data name="AboutContact" xml:space="preserve"><value>Contactar al desarrollador</value></data>
+  <data name="AboutSource" xml:space="preserve"><value>Código fuente</value></data>
   <data name="NoPreview" xml:space="preserve"><value>Sin vista previa</value></data>
   <data name="UnexpectedError" xml:space="preserve"><value>Algo salió mal</value></data>
   <data name="OpenFilesTitle" xml:space="preserve"><value>Elige archivos PDF</value></data>
