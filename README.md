@@ -1,86 +1,92 @@
 # 1PDF - Merge Multiple PDFs into One
 
-Convert multiple PDF files into a single PDF with a simple and intuitive Windows desktop application.
+Merge multiple PDF files into a single PDF with a modern desktop app for **Windows, macOS and Linux**.
 **The biggest benefit of this application is that you can use it locally and not expose your PDFs online, since for security reasons it is not good practice to use "free" online tools to merge PDFs.**
 
 ![Build](https://github.com/jhbelalc/1pdf/actions/workflows/dotnet.yml/badge.svg)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/download/dotnet/10.0)
+[![Avalonia](https://img.shields.io/badge/UI-Avalonia%2012-8B44AC)](https://avaloniaui.net)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-![Main Screen 1PDF](1pdf/Resources/1%20PDF%20Main%20Screen%20with%20Preview%20v2.png)
+![1PDF main screen](docs/screenshots/main.png)
 
-Double-click any file in the list to inspect it in its own preview window — open as many as you need side by side, with page navigation and zoom:
+Every PDF is a card with a thumbnail of its first page. Drag the cards to set the order, then merge:
 
-![Multiple preview windows](1pdf/Resources/1PDF%20multiple%20preview%20screens.png)
+![Merged PDF notification](docs/screenshots/merged-es.png)
+
+Double-click a card (or use the eye button) to read it in the built-in viewer, with page navigation and zoom:
+
+![Built-in viewer](docs/screenshots/viewer.png)
 
 ## ✨ Features
 
-- **Drag & Drop Support**: Simply drag and drop PDF files from your explorer
-- **Easy File Management**: Add multiple files with a user-friendly interface
-- **Reorder Pages**: Move files up or down to arrange the final PDF order
-- **Preview**: View PDF files before merging
-- **Batch Operations**: Merge multiple PDFs in one click
-- **Custom Naming**: Name your merged PDF or use an auto-generated name based on the first file
-- **Bilingual Support**: Spanish and English interfaces
+- **Drag & drop**: drop PDFs, or whole folders, anywhere in the window
+- **Visual ordering**: thumbnails of every file, numbered in merge order; drag a card to move it, or use its right-click menu (move to start/end, remove)
+- **Password-protected PDFs**: locked files show a padlock; unlock them with their password (kept in memory only, never saved)
+- **Built-in viewer**: page navigation, zoom and keyboard shortcuts (arrows, Page Up/Down, Home/End, +/-, 0, Esc)
+- **Safe output**: never overwrites one of the files being merged, asks before replacing an existing file, and never leaves a half-written PDF
+- **Open when finished**: or jump to the file in its folder from the notification
+- **Light and dark themes**: follows the system, or choose one
+- **English and Spanish**: switch at any time; preferences are remembered
+- **Shortcuts**: `Ctrl+O` add files, `Ctrl+Enter` merge
 
 ## 📋 Requirements
 
-- **Operating System**: Windows 10 or later
-- **RAM**: Minimum 2 GB (4 GB recommended)
-- No additional dependencies — the runtime is bundled inside the executable
+- **Windows** 10 or later (x64), **macOS** 12 or later (Apple Silicon) or **Linux** x64
+- No additional dependencies — the runtime is bundled inside the download
 
 ## 🚀 Installation
 
 ### Option 1: Download Release (Recommended)
 
-1. Go to [Releases](https://github.com/jhbelalc/1pdf/releases)
-2. Download the latest `1pdf.exe`
-3. Double-click to run — no installation needed
+Go to [Releases](https://github.com/jhbelalc/1pdf/releases) and download the file for your system:
+
+| System | File | How to run |
+|---|---|---|
+| Windows | `1pdf.exe` | Double-click it. No installation needed. |
+| macOS | `1pdf-macos-arm64.zip` | Unzip, then right-click `1PDF.app` → Open the first time (the app is not notarized). |
+| Linux | `1pdf-linux-x64.tar.gz` | Extract, then run `./1pdf`. |
 
 ### Option 2: Build from Source
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/jhbelalc/1pdf.git
-   cd 1pdf
-   ```
-2. Ensure you have Visual Studio 2022 or later with .NET 10.0 SDK installed
-3. Open `1pdf.sln` in Visual Studio
-4. Build the solution (`Ctrl+Shift+B`)
-5. Run the application from Visual Studio (`F5`)
-
-Or from the command line:
-
 ```bash
-dotnet test            # run the unit tests
-dotnet run --project 1pdf
+git clone https://github.com/jhbelalc/1pdf.git
+cd 1pdf
+dotnet test                 # run the unit tests
+dotnet run --project 1pdf   # start the app
 ```
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Any editor works; Visual Studio, Rider and VS Code (with the Avalonia extension) offer XAML previews.
 
 ## 📖 How to Use
 
-1. **Add PDF Files**: Click "Select or drag and drop", or drag PDFs (or whole folders) into the list. Multiple files can be selected at once.
-2. **Arrange Order**: Use "Move Up" / "Move Down" or drag items inside the list. Remove files with "Remove selected" or the `Delete` key.
-3. **Set Output Name**: Type a name or full path, click the label above the box to auto-generate one from the first file, or use the "..." button. A name without a folder is saved next to the first file, and `.pdf` is added if missing.
-4. **Merge**: Click "Convert to 1 PDF". If the file already exists you are asked before it is replaced.
+1. **Add PDF files**: drop them on the window or click "Choose files". You can also open PDFs with 1PDF from your file manager.
+2. **Arrange the order**: drag the cards, or click "Sort by name". The number on each card is its position in the merged PDF.
+3. **Unlock protected files**: click "Unlock" on any card with a padlock and enter its password.
+4. **Name the result**: the name and folder are suggested from the first file; change them on the right panel.
+5. **Merge**: click "Merge N pages". When it finishes, open the PDF or show it in its folder.
+
+## 🗂️ Project Structure
+
+| Project | Contents |
+|---|---|
+| `1pdf` | Avalonia desktop app (views, view models, localization) |
+| `1pdf.Core` | Cross-platform PDF logic: merging (iText), rendering (PDFium), file list |
+| `1pdf.Tests` | xUnit tests for `1pdf.Core` |
 
 ## 🛠️ Technologies Used
 
 - **Language**: C# (.NET 10.0)
-- **UI Framework**: Windows Forms
-- **PDF Library**: [iText7](https://github.com/itext/itext7-dotnet) — PDF manipulation
-- **PDF Rendering**: [PDFtoImage](https://github.com/sungaila/PDFtoImage) — preview and viewer, on an up-to-date [PDFium](https://github.com/bblanchon/pdfium-binaries) build
-
-## 📦 Dependencies
-
-- `itext7` — PDF creation and manipulation
-- `itext7.bouncy-castle-adapter` — encryption support for password-protected PDFs
-- `PDFtoImage` — PDF page rendering (bundles current PDFium and SkiaSharp native libraries)
+- **UI Framework**: [Avalonia 12](https://avaloniaui.net) with the Fluent theme and [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)
+- **PDF Library**: [iText](https://github.com/itext/itext-dotnet) — merging, including encrypted PDFs
+- **PDF Rendering**: [PDFtoImage](https://github.com/sungaila/PDFtoImage) on an up-to-date [PDFium](https://github.com/bblanchon/pdfium-binaries) build — thumbnails and viewer
 
 ## 🐛 Troubleshooting
 
 **Application won't start:**
-- Ensure you are on Windows 10 or later
-- Try right-clicking the `.exe` and selecting "Run as administrator"
+- Windows: if SmartScreen warns about an unknown publisher, click "More info" → "Run anyway"
+- macOS: right-click `1PDF.app` → Open (needed once because the app is not notarized)
+- Linux: make sure the file is executable (`chmod +x 1pdf`)
 
 **PDFs not merging:**
 - Verify all PDF files are not corrupted

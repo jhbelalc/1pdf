@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Cross-platform PDF logic (merge, render, file list). No UI code. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>_1pdf</RootNamespace>
+    <AssemblyName>1pdf.Core</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- PDFium runs on every desktop OS we ship to (Windows, macOS, Linux). -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="itext7" Version="9.8.0" />
+    <PackageReference Include="itext7.bouncy-castle-adapter" Version="9.8.0" />
+    <!-- 5.2.x is the newest line built on SkiaSharp 3, the version Avalonia 12 uses. -->
+    <PackageReference Include="PDFtoImage" Version="5.2.1" />
+  </ItemGroup>
+
+</Project>

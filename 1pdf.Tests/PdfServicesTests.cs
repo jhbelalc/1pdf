@@ -66,13 +66,14 @@ public class PdfServicesTests : IDisposable
         var result = PdfRenderService.RenderPreview(file, 2, 400, 400, null);
         Assert.True(result.IsValidPage);
         Assert.Equal(2, result.TotalPages);
-        using (var image = Assert.IsAssignableFrom<Bitmap>(result.Image))
-        {
-            Assert.Equal(400, image.Width);
-            Assert.InRange(image.Height, 280, 285);
-            // Background is white and some text pixels are dark.
-            Assert.Equal(Color.White.ToArgb(), image.GetPixel(image.Width - 2, image.Height - 2).ToArgb());
-        }
+        var image = Assert.IsType<PageImage>(result.Image);
+        Assert.Equal(400, image.Width);
+        Assert.InRange(image.Height, 280, 285);
+        // Background is white (premultiplied BGRA) and some text pixels are dark.
+        int corner = (image.Height - 2) * image.Stride + (image.Width - 2) * 4;
+        Assert.Equal(new byte[] { 255, 255, 255, 255 }, image.Pixels[corner..(corner + 4)]);
+        Assert.Contains(Enumerable.Range(0, image.Width * image.Height),
+            i => image.Pixels[(i / image.Width) * image.Stride + (i % image.Width) * 4] < 128);
 
         var invalid = PdfRenderService.RenderPreview(file, 3, 400, 400, null);
         Assert.False(invalid.IsValidPage);

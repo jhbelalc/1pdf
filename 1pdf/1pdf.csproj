@@ -1,20 +1,19 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>_1pdf</RootNamespace>
     <AssemblyName>1pdf</AssemblyName>
-    <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
-    <ApplicationVisualStyles>true</ApplicationVisualStyles>
-    <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
-    <ApplicationIcon>Resources\favicon.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\favicon.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
 
-    <Version>2.1.0</Version>
+    <Version>3.0.0</Version>
     <Product>1PDF</Product>
     <Title>1PDF</Title>
     <Description>Merge multiple PDF files into one, locally.</Description>
@@ -29,31 +28,25 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   </PropertyGroup>
 
-  <!-- SkiaSharp ships an ~90 MB native debug symbol file that end users never need. -->
+  <!-- SkiaSharp ships a large native debug symbol file that end users never need. -->
   <Target Name="RemoveNativeSymbolsFromPublish" AfterTargets="Publish">
-    <Delete Files="$(PublishDir)libSkiaSharp.pdb" />
+    <Delete Files="$(PublishDir)libSkiaSharp.pdb;$(PublishDir)libHarfBuzzSharp.pdb" />
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="itext7" Version="9.8.0" />
-    <PackageReference Include="itext7.bouncy-castle-adapter" Version="9.8.0" />
-    <!-- Up-to-date PDFium (bblanchon builds) for rendering previews. -->
-    <PackageReference Include="PDFtoImage" Version="5.4.0" />
+    <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Properties\Resources.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Update="Properties\Resources.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
+    <ProjectReference Include="..\1pdf.Core\1pdf.Core.csproj" />
   </ItemGroup>
 
 </Project>

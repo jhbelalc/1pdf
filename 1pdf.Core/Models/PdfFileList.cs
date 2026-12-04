@@ -58,6 +58,11 @@ public class PdfFileList
         if (index >= 0) _files.RemoveAt(index);
     }
 
+    public void Clear() => _files.Clear();
+
+    public int IndexOf(string path) =>
+        _files.FindIndex(f => string.Equals(f, path, StringComparison.OrdinalIgnoreCase));
+
     public void RemoveAt(int index)
     {
         if (index >= 0 && index < _files.Count)

@@ -1,5 +1,4 @@
-using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
+using System.Drawing;
 using PDFtoImage;
 using PDFtoImage.Exceptions;
 using SkiaSharp;
@@ -7,14 +6,20 @@ using SkiaSharp;
 namespace _1pdf.Services;
 
 /// <summary>
-/// Result of a page render request, including page-count metadata.
+/// A rendered page as raw pixels: premultiplied BGRA, 4 bytes per pixel,
+/// rows of <see cref="Stride"/> bytes. UI layers wrap it in their own
+/// bitmap type without depending on SkiaSharp.
 /// </summary>
-public sealed record PreviewResult(Image? Image, int TotalPages, bool IsValidPage);
+public sealed record PageImage(int Width, int Height, int Stride, byte[] Pixels);
 
 /// <summary>
-/// Renders PDF pages to images using an up-to-date PDFium build
-/// (through the PDFtoImage package). No UI dependencies beyond
-/// returning <see cref="System.Drawing.Image"/> instances.
+/// Result of a page render request, including page-count metadata.
+/// </summary>
+public sealed record PreviewResult(PageImage? Image, int TotalPages, bool IsValidPage);
+
+/// <summary>
+/// Renders PDF pages using an up-to-date PDFium build (through the
+/// PDFtoImage package). Cross-platform and free of UI dependencies.
 /// </summary>
 /// <remarks>
 /// PDFium is not thread-safe, so every native call is serialized
@@ -65,9 +70,9 @@ public static class PdfRenderService
     }
 
     /// <summary>
-    /// Renders a page (0-based index) to a bitmap of exactly the given size.
+    /// Renders a page (0-based index) to an image of exactly the given size.
     /// </summary>
-    public static Bitmap RenderPage(string filePath, int pageIndex, int width, int height, string? password)
+    public static PageImage RenderPage(string filePath, int pageIndex, int width, int height, string? password)
     {
         var options = new RenderOptions
         {
@@ -81,15 +86,15 @@ public static class PdfRenderService
         };
 
         using var stream = OpenRead(filePath);
-        SKBitmap skBitmap;
+        SKBitmap bitmap;
         lock (PdfiumLock)
         {
-            skBitmap = Conversion.ToImage(stream, pageIndex, leaveOpen: false, password, options);
+            bitmap = Conversion.ToImage(stream, pageIndex, leaveOpen: false, password, options);
         }
 
-        using (skBitmap)
+        using (bitmap)
         {
-            return ToGdiBitmap(skBitmap);
+            return ToPageImage(bitmap);
         }
     }
 
@@ -105,71 +110,41 @@ public static class PdfRenderService
             return new PreviewResult(null, sizes.Count, IsValidPage: false);
         }
 
-        var fit = FitInside(sizes[pageNumber - 1], maxWidth, maxHeight);
-        var image = RenderPage(filePath, pageNumber - 1, fit.Width, fit.Height, password);
+        var (width, height) = FitInside(sizes[pageNumber - 1], maxWidth, maxHeight);
+        var image = RenderPage(filePath, pageNumber - 1, width, height, password);
         return new PreviewResult(image, sizes.Count, IsValidPage: true);
     }
 
     /// <summary>
     /// Largest size with the page's aspect ratio that fits in the box.
     /// </summary>
-    public static Size FitInside(SizeF page, int maxWidth, int maxHeight)
+    public static (int Width, int Height) FitInside(SizeF page, int maxWidth, int maxHeight)
     {
         maxWidth = Math.Max(1, maxWidth);
         maxHeight = Math.Max(1, maxHeight);
-        if (page.Width <= 0 || page.Height <= 0) return new Size(maxWidth, maxHeight);
+        if (page.Width <= 0 || page.Height <= 0) return (maxWidth, maxHeight);
 
         double scale = Math.Min(maxWidth / page.Width, maxHeight / page.Height);
-        return new Size(
-            Math.Max(1, (int)(page.Width * scale)),
-            Math.Max(1, (int)(page.Height * scale)));
+        return (Math.Max(1, (int)(page.Width * scale)), Math.Max(1, (int)(page.Height * scale)));
     }
 
     private static FileStream OpenRead(string filePath) =>
         new(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
-    /// <summary>
-    /// Copies a Skia bitmap into a GDI+ bitmap so WinForms controls can show it.
-    /// </summary>
-    private static Bitmap ToGdiBitmap(SKBitmap source)
+    private static PageImage ToPageImage(SKBitmap source)
     {
-        SKBitmap? converted = null;
-        if (source.ColorType != SKColorType.Bgra8888)
+        if (source.ColorType == SKColorType.Bgra8888 && source.AlphaType == SKAlphaType.Premul)
         {
-            converted = source.Copy(SKColorType.Bgra8888)
-                ?? throw new InvalidOperationException("Unsupported pixel format.");
+            return new PageImage(source.Width, source.Height, source.RowBytes, source.Bytes);
         }
 
-        var pixelsSource = converted ?? source;
-        try
+        var info = new SKImageInfo(source.Width, source.Height, SKColorType.Bgra8888, SKAlphaType.Premul);
+        using var converted = new SKBitmap(info);
+        using (var canvas = new SKCanvas(converted))
         {
-            int width = pixelsSource.Width;
-            int height = pixelsSource.Height;
-            var format = pixelsSource.AlphaType == SKAlphaType.Premul
-                ? PixelFormat.Format32bppPArgb
-                : PixelFormat.Format32bppArgb;
-
-            var bitmap = new Bitmap(width, height, format);
-            var data = bitmap.LockBits(new Rectangle(0, 0, width, height), ImageLockMode.WriteOnly, format);
-            try
-            {
-                byte[] pixels = pixelsSource.Bytes;
-                int rowBytes = width * 4;
-                for (int y = 0; y < height; y++)
-                {
-                    Marshal.Copy(pixels, y * pixelsSource.RowBytes, data.Scan0 + y * data.Stride, rowBytes);
-                }
-            }
-            finally
-            {
-                bitmap.UnlockBits(data);
-            }
-
-            return bitmap;
+            canvas.DrawBitmap(source, 0, 0);
         }
-        finally
-        {
-            converted?.Dispose();
-        }
+
+        return new PageImage(converted.Width, converted.Height, converted.RowBytes, converted.Bytes);
     }
 }
