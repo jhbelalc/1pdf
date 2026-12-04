@@ -13,7 +13,7 @@
     <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
 
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <Product>1PDF</Product>
     <Title>1PDF</Title>
     <Description>Merge multiple PDF files into one, locally.</Description>

@@ -101,7 +101,8 @@
   <Grid RowDefinitions="48,*">
 
     <!-- Title bar (drawn by the app, system caption buttons stay on top) -->
-    <Grid x:Name="TitleBar" Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Background="Transparent">
+    <Grid x:Name="TitleBar" Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Background="Transparent"
+          PointerPressed="OnTitleBarPointerPressed">
       <StackPanel x:Name="TitleBarBrand" Orientation="Horizontal" Spacing="10" Margin="16,0,0,0"
                   VerticalAlignment="Center" IsHitTestVisible="False">
         <Border Width="24" Height="24" CornerRadius="6" ClipToBounds="True">
