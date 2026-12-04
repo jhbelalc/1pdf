@@ -66,6 +66,27 @@ public partial class MainWindow : Window, IDialogService
         TitleBarActions.Margin = new Thickness(0, 0, extended && OperatingSystem.IsWindows() ? 146 : 12, 0);
     }
 
+    /// <summary>
+    /// The app draws its own title bar, so it moves the window itself:
+    /// drag to move, double-click to maximize or restore. Buttons in the
+    /// bar handle their own presses, so they never start a move.
+    /// </summary>
+    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+
+        if (e.ClickCount == 2 && CanResize)
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+        else
+        {
+            BeginMoveDrag(e);
+        }
+
+        e.Handled = true;
+    }
+
     // ----- Keyboard ------------------------------------------------------
 
     protected override void OnKeyDown(KeyEventArgs e)

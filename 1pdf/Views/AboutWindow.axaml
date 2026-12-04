@@ -21,8 +21,14 @@
                TextAlignment="Center" MaxWidth="300" Margin="0,8,0,8" />
     <TextBlock Text="{l:Tr AboutDevelopedBy}" Classes="muted" HorizontalAlignment="Center" />
     <TextBlock Text="John Harold Belalcazar Lozano" FontWeight="SemiBold" HorizontalAlignment="Center" />
-    <HyperlinkButton Content="github.com/jhbelalc/1pdf" NavigateUri="https://github.com/jhbelalc/1pdf"
-                     HorizontalAlignment="Center" />
+    <StackPanel HorizontalAlignment="Center" Margin="0,6,0,0">
+      <HyperlinkButton Content="belvicto.com" NavigateUri="https://belvicto.com"
+                       HorizontalAlignment="Center" ToolTip.Tip="{l:Tr AboutWebsite}" />
+      <HyperlinkButton Content="belvictodeveloper@gmail.com" NavigateUri="mailto:belvictodeveloper@gmail.com"
+                       HorizontalAlignment="Center" ToolTip.Tip="{l:Tr AboutContact}" />
+      <HyperlinkButton Content="github.com/jhbelalc/1pdf" NavigateUri="https://github.com/jhbelalc/1pdf"
+                       HorizontalAlignment="Center" ToolTip.Tip="{l:Tr AboutSource}" />
+    </StackPanel>
     <TextBlock Text="{l:Tr AboutLicense}" Classes="muted" HorizontalAlignment="Center" />
     <Button Content="{l:Tr Close}" Classes="pill" HorizontalAlignment="Center" Margin="0,14,0,0"
             IsCancel="True" IsDefault="True" Click="OnClose" />
