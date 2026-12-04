@@ -1,47 +1,34 @@
-using System;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Windows.Forms;
+using _1pdf.Services;
 
-namespace _1pdf
+namespace _1pdf;
+
+internal static class Program
 {
-    static class Program
+    /// <summary>
+    ///  The main entry point for the application.
+    /// </summary>
+    [STAThread]
+    private static void Main()
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
-        [STAThread]
-        static void Main()
-        {
-            ExtractPdfium();
-            Application.SetHighDpiMode(HighDpiMode.SystemAware);
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
-        }
+        // High DPI, visual styles and text rendering come from the
+        // Application* properties in 1pdf.csproj.
+        ApplicationConfiguration.Initialize();
 
-        static void ExtractPdfium()
-        {
-            var assembly = Assembly.GetExecutingAssembly();
-            var resourceName = assembly.GetManifestResourceNames()
-                .FirstOrDefault(n => n.EndsWith("pdfium.dll"));
+        // Any unexpected error on the UI thread is shown to the user
+        // instead of silently closing the application.
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) => ShowUnexpectedError(e.Exception);
 
-            if (resourceName == null) return;
+        Application.Run(new Form1());
+    }
 
-            var tempDir = Path.Combine(Path.GetTempPath(), "1pdf");
-            Directory.CreateDirectory(tempDir);
-            var dllPath = Path.Combine(tempDir, "pdfium.dll");
-
-            if (!File.Exists(dllPath))
-            {
-                using var stream = assembly.GetManifestResourceStream(resourceName)!;
-                using var file = File.Create(dllPath);
-                stream.CopyTo(file);
-            }
-
-            NativeLibrary.Load(dllPath);
-        }
+    private static void ShowUnexpectedError(Exception ex)
+    {
+        var localization = new LocalizationService();
+        MessageBox.Show(
+            localization.GetString("UnexpectedError") + Environment.NewLine + ex.Message,
+            localization.GetString("ErrorTitle"),
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Error);
     }
 }

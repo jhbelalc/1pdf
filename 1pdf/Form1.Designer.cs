@@ -1,4 +1,4 @@
-﻿
+﻿#nullable disable
 using System.Windows.Forms;
 
 namespace _1pdf
@@ -10,7 +10,6 @@ namespace _1pdf
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        // Add this to the designer file
         private System.Windows.Forms.PictureBox pictureBox1;
 
         /// <summary>
@@ -35,7 +34,6 @@ namespace _1pdf
         private void InitializeComponent()
         {
             btnGenerar = new Button();
-            openFileDialog1 = new OpenFileDialog();
             btnSelectFiles = new Button();
             txtnombre = new TextBox();
             lblNombre = new Label();
@@ -61,15 +59,11 @@ namespace _1pdf
             btnGenerar.Location = new System.Drawing.Point(779, 413);
             btnGenerar.Name = "btnGenerar";
             btnGenerar.Size = new System.Drawing.Size(150, 50);
-            btnGenerar.TabIndex = 0;
+            btnGenerar.TabIndex = 10;
             btnGenerar.Text = "Convertir 1 PDF";
             btnGenerar.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnGenerar.UseVisualStyleBackColor = true;
-            btnGenerar.Click += button1_Click;
-            // 
-            // openFileDialog1
-            // 
-            openFileDialog1.FileName = "openFileDialog1";
+            btnGenerar.Click += btnGenerar_Click;
             // 
             // btnSelectFiles
             // 
@@ -79,11 +73,11 @@ namespace _1pdf
             btnSelectFiles.Location = new System.Drawing.Point(615, 12);
             btnSelectFiles.Name = "btnSelectFiles";
             btnSelectFiles.Size = new System.Drawing.Size(150, 50);
-            btnSelectFiles.TabIndex = 2;
+            btnSelectFiles.TabIndex = 1;
             btnSelectFiles.Text = "Seleccionar o arrastre y suelte";
             btnSelectFiles.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnSelectFiles.UseVisualStyleBackColor = true;
-            btnSelectFiles.Click += button2_Click;
+            btnSelectFiles.Click += btnSelectFiles_Click;
             // 
             // txtnombre
             // 
@@ -102,7 +96,7 @@ namespace _1pdf
             lblNombre.Location = new System.Drawing.Point(615, 76);
             lblNombre.Name = "lblNombre";
             lblNombre.Size = new System.Drawing.Size(234, 15);
-            lblNombre.TabIndex = 4;
+            lblNombre.TabIndex = 11;
             lblNombre.Text = "Nombre nuevo PDF, clic AQUÍ para sugerir.";
             lblNombre.Click += lblNombre_Click;
             // 
@@ -112,7 +106,7 @@ namespace _1pdf
             btnArchivo.Location = new System.Drawing.Point(905, 181);
             btnArchivo.Name = "btnArchivo";
             btnArchivo.Size = new System.Drawing.Size(24, 23);
-            btnArchivo.TabIndex = 5;
+            btnArchivo.TabIndex = 4;
             btnArchivo.Text = "...";
             btnArchivo.UseVisualStyleBackColor = true;
             btnArchivo.Click += btnArchivo_Click;
@@ -126,7 +120,7 @@ namespace _1pdf
             listBox1.Name = "listBox1";
             listBox1.SelectionMode = SelectionMode.MultiExtended;
             listBox1.Size = new System.Drawing.Size(597, 169);
-            listBox1.TabIndex = 6;
+            listBox1.TabIndex = 0;
             // 
             // btnRemove
             // 
@@ -150,7 +144,7 @@ namespace _1pdf
             btnAbajo.Location = new System.Drawing.Point(615, 241);
             btnAbajo.Name = "btnAbajo";
             btnAbajo.Size = new System.Drawing.Size(150, 50);
-            btnAbajo.TabIndex = 7;
+            btnAbajo.TabIndex = 6;
             btnAbajo.Text = "Abajo";
             btnAbajo.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnAbajo.UseVisualStyleBackColor = true;
@@ -164,7 +158,7 @@ namespace _1pdf
             btnArriba.Location = new System.Drawing.Point(615, 188);
             btnArriba.Name = "btnArriba";
             btnArriba.Size = new System.Drawing.Size(150, 50);
-            btnArriba.TabIndex = 7;
+            btnArriba.TabIndex = 5;
             btnArriba.Text = "Arriba";
             btnArriba.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnArriba.UseVisualStyleBackColor = true;
@@ -196,11 +190,10 @@ namespace _1pdf
             // 
             label1.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             label1.AutoSize = true;
-            label1.Cursor = Cursors.Hand;
             label1.Location = new System.Drawing.Point(619, 358);
             label1.Name = "label1";
             label1.Size = new System.Drawing.Size(62, 15);
-            label1.TabIndex = 9;
+            label1.TabIndex = 12;
             label1.Text = "Ir a página";
             // 
             // comboBoxLanguage
@@ -211,7 +204,7 @@ namespace _1pdf
             comboBoxLanguage.Location = new System.Drawing.Point(799, 19);
             comboBoxLanguage.Name = "comboBoxLanguage";
             comboBoxLanguage.Size = new System.Drawing.Size(121, 23);
-            comboBoxLanguage.TabIndex = 10;
+            comboBoxLanguage.TabIndex = 2;
             //
             // btnAbout
             //
@@ -219,7 +212,7 @@ namespace _1pdf
             btnAbout.Location = new System.Drawing.Point(615, 413);
             btnAbout.Name = "btnAbout";
             btnAbout.Size = new System.Drawing.Size(150, 50);
-            btnAbout.TabIndex = 11;
+            btnAbout.TabIndex = 9;
             btnAbout.Text = "About 1PDF";
             btnAbout.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnAbout.UseVisualStyleBackColor = true;
@@ -255,7 +248,6 @@ namespace _1pdf
         #endregion
 
         private System.Windows.Forms.Button btnGenerar;
-        private System.Windows.Forms.OpenFileDialog openFileDialog1;
         private System.Windows.Forms.Button btnSelectFiles;
         private System.Windows.Forms.TextBox txtnombre;
         private System.Windows.Forms.Label lblNombre;

@@ -155,7 +155,7 @@
     <value>Cannot suggest name for new PDF</value>
   </data>
   <data name="ErrorTitle" xml:space="preserve">
-    <value>Process not correct</value>
+    <value>Process failed</value>
   </data>
   <data name="FileCreatedSuccess" xml:space="preserve">
     <value>The file {0} has been created successfully.</value>
@@ -164,7 +164,7 @@
     <value>The file {0} could not be created.</value>
   </data>
   <data name="LabelName" xml:space="preserve">
-    <value>File Name</value>
+    <value>New PDF name (click here to suggest one)</value>
   </data>
   <data name="LabelPages" xml:space="preserve">
     <value>{0} of {1}</value>
@@ -228,5 +228,38 @@
   </data>
   <data name="TextSelectPreview" xml:space="preserve">
     <value>Please select a PDF for preview</value>
+  </data>
+  <data name="PreviewError" xml:space="preserve">
+    <value>The preview could not be generated: {0}</value>
+  </data>
+  <data name="SaveDialogTitle" xml:space="preserve">
+    <value>Save merged PDF</value>
+  </data>
+  <data name="PdfFileFilter" xml:space="preserve">
+    <value>PDF files (*.pdf)|*.pdf</value>
+  </data>
+  <data name="DefaultOutputFileName" xml:space="preserve">
+    <value>MergedDocument.pdf</value>
+  </data>
+  <data name="OutputIsInput" xml:space="preserve">
+    <value>The new PDF cannot replace one of the files being merged. Please choose a different name.</value>
+  </data>
+  <data name="OverwriteConfirm" xml:space="preserve">
+    <value>The file {0} already exists. Do you want to replace it?</value>
+  </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>Replace file</value>
+  </data>
+  <data name="InvalidOutputPath" xml:space="preserve">
+    <value>The name of the new PDF is not a valid file path.</value>
+  </data>
+  <data name="Merging" xml:space="preserve">
+    <value>Merging...</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>An unexpected error occurred:</value>
+  </data>
+  <data name="SomeFilesIgnored" xml:space="preserve">
+    <value>Only PDF files can be added. The other files were ignored.</value>
   </data>
 </root>
