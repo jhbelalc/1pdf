@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - The window can be moved again by dragging the title bar; double-clicking it maximizes or restores the window
+- The About button (and the other title bar buttons near the window controls) can be clicked again: an invisible full-screen button was on top of it and switched the window to full screen
 
 ## [3.0.0] - 2026-12-04
 

@@ -93,6 +93,13 @@
       </FluentTheme.Palettes>
     </FluentTheme>
 
+    <!-- The caption buttons include an invisible full-screen button left of
+         "minimize". It sat on top of the app's own title bar buttons and took
+         their clicks, so it is removed: the app has no full-screen mode. -->
+    <Style Selector="WindowDrawnDecorations /template/ Button#PART_FullScreenButton">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
     <Style Selector="Window">
       <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
       <Setter Property="FontFamily" Value="fonts:Inter#Inter, $Default" />
